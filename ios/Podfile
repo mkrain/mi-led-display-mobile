@@ -5,7 +5,14 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
-platform :ios, min_ios_version_supported
+# iOS 15.0 floor (Dec 1, 2026): the new Xcode requires a deployment
+# target of 15.0–27.2, but RN 0.81's min_ios_version_supported
+# resolves to 13.4, so the Pods project failed to build after the
+# Xcode update. The main app target is already at 15.1; this pins
+# the Pods to the same floor. The post_install loop below raises
+# any pod that still declares a lower target (a podspec minimum
+# can sit below the platform line).
+platform :ios, '15.0'
 prepare_react_native_project!
 
 linkage = ENV['USE_FRAMEWORKS']
@@ -41,6 +48,17 @@ target 'MiLedDisplay' do
       next unless target.name == 'fmt'
       target.build_configurations.each do |config|
         config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+      end
+    end
+    # iOS 15.0 floor (Dec 1, 2026): raise any pod target still
+    # below 15.0 (a podspec minimum can sit below the platform
+    # line). Only raises, never lowers a pod that needs more.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        current = config.build_settings['IPHONEOS_DEPLOYMENT_TARGET']
+        if current && Gem::Version.new(current) < Gem::Version.new('15.0')
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+        end
       end
     end
   end
