@@ -5,6 +5,12 @@ import ReactAppDependencyProvider
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
+  // Unused — SceneDelegate owns the window — but the property must
+  // exist: UIKit/RN internals still query appDelegate.window at
+  // launch, and removing it crashes with "unrecognized selector
+  // sent to instance" (Dec 1, 2026).
+  var window: UIWindow?
+
   func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
