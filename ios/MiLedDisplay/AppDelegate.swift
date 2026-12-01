@@ -5,10 +5,13 @@ import ReactAppDependencyProvider
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
-  // Unused — SceneDelegate owns the window — but the property must
-  // exist: UIKit/RN internals still query appDelegate.window at
-  // launch, and removing it crashes with "unrecognized selector
-  // sent to instance" (Dec 1, 2026).
+  // Set by SceneDelegate (it owns the window). Must exist and point
+  // at the real window: image-crop-picker finds its presenting
+  // view controller via [[UIApplication sharedApplication]
+  // delegate].window.rootViewController, so a nil window here
+  // means the photo dialog never appears (Dec 1, 2026). It must
+  // also simply exist — removing it crashes at launch with
+  // "unrecognized selector sent to instance".
   var window: UIWindow?
 
   func application(
@@ -61,6 +64,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     let window = UIWindow(windowScene: windowScene)
     self.window = window
+
+    // Hand the window to AppDelegate too: image-crop-picker
+    // resolves its presenting view controller through
+    // [[UIApplication sharedApplication] delegate].window, so
+    // AppDelegate.window must point at the real window or the
+    // photo dialog never appears.
+    (UIApplication.shared.delegate as? AppDelegate)?.window = window
 
     factory.startReactNative(
       withModuleName: "MiLedDisplay",
