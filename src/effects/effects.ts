@@ -20,7 +20,7 @@ import {applyBrightness} from '../lamp/lamp';
  * shows the pattern and the colours, not the exact
  * arrangement.
  *
- * The panel videos Jeremiah recorded give the motion
+ * Panel videos recorded on hardware give the motion
  * at 50% speed, measured by sampling a frame a second
  * and finding the shift that best aligns consecutive
  * frames:
@@ -37,7 +37,7 @@ import {applyBrightness} from '../lamp/lamp';
  * shift analysis backwards — the aligning roll is the
  * inverse of the motion, not the motion itself — so
  * rainbow and bands shipped scrolling the wrong way
- * (up and left). Jeremiah reported the rainbow bands
+ * (up and left). On the panel, the rainbow bands
  * travel row 1 to row 16, like a train, and a re-run
  * with the sign fixed confirms down 2 rows/sec for
  * rainbow and right ~4.5 cols/sec for bands. The
@@ -66,8 +66,8 @@ export type Grid = RGB[]; // 256 entries, row-major
 export const EFFECT_FRAME_COUNT = 8;
 
 /**
- * The palette cap for every effect (Nov 8, 2026,
- * Jeremiah): 7 colours for all of them. The stock
+ * The palette cap for every effect (Nov 8, 2026):
+ * 7 colours for all of them. The stock
  * app shows 6 colours and no + button for effects 1
  * and 4, which looks like a cap of 6 — but deleting
  * a default colour there brings the + back and lets
@@ -187,7 +187,7 @@ const RAINBOW6: RGB[] = [RED, ORANGE, YELLOW, GREEN, BLUE, MAGENTA];
  * panel shows the same cycle as horizontal bands
  * scrolling down at 2 rows/sec — a colour travels row
  * 1 to row 16, the rest of the cycle following like a
- * train (Jeremiah, Nov 8, 2026) — because the panel
+ * train (device-verified Nov 8, 2026) — because the panel
  * generates the animation in its own orientation.
  *
  * The cycle is the 6 palette colours plus a fixed
@@ -283,8 +283,8 @@ function specklesFrames(params: EffectParams, count: number): Grid[] {
 }
 
 /**
- * 4 Bands: one band per palette colour (Nov 9, 2026,
- * Jeremiah — the earlier build used only the first
+ * 4 Bands: one band per palette colour (Nov 9, 2026 —
+ * the earlier build used only the first
  * four colours in 4-row bands, which is wrong: the
  * panel shows a band for every colour in the palette).
  * The bands are as even as possible across the 16
@@ -351,8 +351,8 @@ function diagonalFrames(params: EffectParams, count: number): Grid[] {
 
 /**
  * 6 Rainbow diagonal: diagonal bands in hue order,
- * with a black band between each colour (Nov 9, 2026,
- * Jeremiah). The cycle interleaves every palette
+ * with a black band between each colour (Nov 9, 2026).
+ * The cycle interleaves every palette
  * colour with black — colour, black, colour, black —
  * so the stripes read as separate bands, not a
  * continuous gradient. Advancing one band per frame
@@ -460,7 +460,7 @@ export const EFFECTS: EffectDef[] = [
 ];
 
 /**
- * Swipe navigation (Nov 8, 2026, Jeremiah): swiping
+ * Swipe navigation (Nov 8, 2026): swiping
  * the preview left or right changes the effect, and
  * it wraps — past the last effect comes the first,
  * and before the first comes the last.
