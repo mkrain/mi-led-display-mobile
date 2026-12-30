@@ -104,6 +104,20 @@ them. The panel is no backup: it holds only the last saved set.
   also accepted, with colours close to the originals instead
   of exact. Files import is not built yet.
 
+## Sample slideshow
+
+A first install starts with a sample slideshow: Heart, Smiley,
+Rainbow, Star, and Music note. Connect to the panel, open
+Slideshow, and Save to see it cycle. Deleting the sample is
+permanent in the app. It does not come back on the next launch.
+
+The same five frames ship in this repo as a sprite sheet,
+`docs/sample-slideshow.png`, in the app's own export format.
+Save it to Photos and bring it back any time with Import on
+the Slideshow screen.
+
+![Sample slideshow sprite sheet](docs/sample-slideshow.png)
+
 ## Panel behaviour
 
 Send is temporary. A sent picture shows for about 5 minutes,
