@@ -4,6 +4,9 @@ A bare React Native (TypeScript) phone app for the Merkury Innovations
 Matrix LED Display (MI-LNL62-999W). It replaces the stock "Matrix Panel
 Plus" app.
 
+There is no app store listing. Build it from source and install it on
+your own phone. See Building below.
+
 ## Stack
 
 Bare React Native, no Expo. BLE needs a native module
@@ -17,6 +20,7 @@ See `package.json` for the exact list.
 - `react-native-ble-manager` 12.6.0
 - `@react-navigation/native` 7.x, `@react-navigation/native-stack` 7.x
 - `react-native-screens` 4.24.0
+- `react-native-safe-area-context` 5.5.2
 - `react-native-image-crop-picker` 0.52.0
 - `@react-native-async-storage/async-storage` 2.2.0
 - `@react-native-community/slider` 5.2.2
@@ -28,19 +32,21 @@ See `package.json` for the exact list.
 
 ## Screens
 
-Four tabs, reached from the bottom menu on every screen: Connect,
-Draw, Photo, Slideshow.
+Five tabs, reached from the bottom menu on every screen: Connect,
+Draw, Photo, Slideshow, Mode.
 
 - Connect: scan for the display, connect, disconnect, and power
   on or off. It remembers the last connected device and can
   reconnect to it directly on load, with a scan fallback. An
-  auto-connect toggle is available.
+  auto-connect toggle is available. A brightness slider sets
+  panel-wide brightness. It applies to slideshows, the lamp,
+  and effects alike.
 - Draw: a 16x16 grid. Tap or drag to paint. Colour comes from a
   2D pad (horizontal: hue, vertical: saturation), RGB sliders,
   or a palette strip. An eraser paints black, which is the
-  panel off state. The toolbar holds Draw, Erase, Clear, and
-  Share. Send shows the grid on the panel for about 5 minutes.
-  Add to slideshow stores the grid in a slideshow. A slideshow
+  panel off state. The toolbar holds Send, Share, Add, Draw,
+  Erase, and Clear. Send shows the grid on the panel for about
+  5 minutes. Add stores the grid in a slideshow. A slideshow
   item can be opened back in Draw and saved in place.
 - Photo: pick a photo. Pinch to zoom and drag to crop. Pick a
   trim mode, adjust saturation and brightness, and preview the
@@ -55,6 +61,18 @@ Draw, Photo, Slideshow.
   active slideshow. Save sends the active slideshow to the
   panel. The panel holds one set at a time, with a limit of
   10 items per slideshow.
+- Mode: two subtabs, Lamplight and Light effect.
+  - Lamplight: one solid colour across the whole panel. Pick
+    the colour on the 2D pad or tap a preset: red, orange,
+    yellow, green, blue, magenta. The colour sends on its own
+    shortly after you stop changing it.
+  - Light effect: 7 built-in effects: Rainbow, Confetti,
+    Speckles, Bands, Diagonal, Rainbow diagonal, and Full
+    confetti. Swipe the preview to change effect. Edit a
+    palette of up to 7 colours with the hue strip, and set
+    the speed with a slider. The panel generates the pattern
+    itself. The preview shows the same kind of pattern, not
+    the exact pixels the panel is showing.
 
 ## Export and import
 
@@ -103,6 +121,11 @@ The panel has no query command. The app cannot read back
 what is currently saved on the panel. "Last saved" in the
 app means the last save this app performed.
 
+Brightness is panel-wide. The Connect slider dims or
+brightens whatever the panel is showing, including a saved
+slideshow. Speed belongs to Mode effects only. It does not
+change how fast a saved slideshow cycles.
+
 ## Protocol
 
 Device name: "MI Matrix Display". Service
@@ -118,6 +141,18 @@ which is the truncated sum of the bytes after `BC`.
 A single pixel command takes a position PP and a check
 byte QQ, where QQ equals PP minus 1. The panel protocol is
 RGB only. There is no alpha channel. Black means off.
+
+Mode commands use the same framing and the same checksum.
+CK below is the truncated sum of the bytes after `BC`.
+
+- Lamp mode: `BC 00 0B 0B 55`. Effect mode: `BC 00 0A 0A 55`.
+- Solid colour: `BC 0B RR GG BB CK 55`. One write sets the
+  whole panel to one colour.
+- Effect select: `BC 0A 01 NN CK 55`, NN from 1 to 7.
+- Palette: `BC 0A 02 CC`, then CC RGB triples, then `CK 55`.
+  CC runs from 1 to 7.
+- Speed: `BC 0A 07 PP CK 55`, PP as a percent.
+- Brightness: `BC 00 10 PP CK 55`, PP as a percent.
 
 See `src/ble/protocol.ts` for the full command list.
 
@@ -142,6 +177,10 @@ device.
 
 Prerequisites: Xcode and CocoaPods for iOS, Android Studio
 and the Android SDK for Android, Node >= 20.
+
+The iOS deployment target is 15.1. Current Xcode requires the
+scene-based life cycle, and the app uses it. Older Xcode
+versions are untested.
 
 ```sh
 npm install
@@ -171,9 +210,17 @@ npx tsc --noEmit  # TypeScript
 npm run lint      # ESLint
 ```
 
-iOS has been tested on a physical iPhone. Android has been
-tested end to end on a physical Samsung device: Draw,
-ColorPad, complex Photo Send, and the app icon all work.
+iOS has been tested on a physical iPhone. Installing on an
+iPhone with a free Apple ID works, but the install expires
+after 7 days and the app stops launching until it is
+installed again. A paid Apple Developer account removes the
+expiry. There is no TestFlight or App Store build.
+
+Android has been tested on a physical Samsung device for
+Draw, the colour pad, Photo Send, and the app icon. Share,
+sprite-sheet export and import, the Mode tab, and the
+brightness slider are verified on iOS and not yet verified
+on Android. Reports from Android devices are welcome.
 The Android MTU fix is `requestMTU(peripheralId, 512)`
 after connect. Without it, complex photos send garbled.
 
