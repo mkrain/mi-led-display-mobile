@@ -74,6 +74,13 @@ Draw, Photo, Slideshow, Mode.
     itself. The preview shows the same kind of pattern, not
     the exact pixels the panel is showing.
 
+| | | | |
+| --- | --- | --- | --- |
+| <img src="docs/images/connect.jpg" width="210" alt="Connect tab"> | <img src="docs/images/draw.jpg" width="210" alt="Draw tab"> | <img src="docs/images/photo.jpg" width="210" alt="Photo tab"> | <img src="docs/images/slideshow.jpg" width="210" alt="Slideshow tab"> |
+| Connect | Draw | Photo | Slideshow |
+| <img src="docs/images/photo-controls.jpg" width="210" alt="Photo trim modes and sliders"> | <img src="docs/images/slideshow-save.jpg" width="210" alt="Slideshow items and Save to display"> | <img src="docs/images/mode-lamplight.jpg" width="210" alt="Mode tab, Lamplight"> | <img src="docs/images/mode-light-effect.jpg" width="210" alt="Mode tab, Light effect"> |
+| Photo controls | Save to display | Mode: Lamplight | Mode: Light effect |
+
 ## Export and import
 
 Slideshow items live only in the app. Deleting the app deletes
