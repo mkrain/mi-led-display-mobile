@@ -5,6 +5,7 @@ import {
   libraryFromOldQueue,
   type SlideshowLibrary,
 } from './library';
+import {sampleLibrary} from './sample';
 
 /**
  * Slideshow library persistence (AsyncStorage, Oct 30, 2026).
@@ -25,6 +26,16 @@ import {
  * (best effort — the new key takes precedence on later
  * loads, so a failed removal cannot re-migrate). An empty
  * old queue migrates to an empty library.
+ *
+ * First run: if neither key exists, the library starts as
+ * the built-in sample slideshow (see sample.ts), so a new
+ * install can save something to the panel straight away.
+ * The seed is not written back here; the first change the
+ * user makes persists the library as it then stands. That
+ * is what makes deleting the sample stick: the delete
+ * writes a library without it, the key exists from then
+ * on, and the seed never runs again. Corrupt stored data
+ * still loads empty, never seeded over.
  */
 export const SLIDESHOW_LIBRARY_KEY = 'mi-led-slideshows';
 export const OLD_SLIDESHOW_QUEUE_KEY = 'mi-led-slideshow-queue';
@@ -41,7 +52,8 @@ export async function loadSlideshowLibrary(): Promise<SlideshowLibrary> {
     }
     const oldRaw = await AsyncStorage.getItem(OLD_SLIDESHOW_QUEUE_KEY);
     if (!oldRaw) {
-      return EMPTY_LIBRARY;
+      // Neither key exists: first run. Seed the sample.
+      return sampleLibrary();
     }
     const oldParsed: unknown = JSON.parse(oldRaw);
     const migrated = libraryFromOldQueue(
